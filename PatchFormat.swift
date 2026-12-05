@@ -28,7 +28,8 @@ enum PatchFormat: Int {
     }
 
     static func identify(_ file: URL) -> Self {
-        guard (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+        var info = stat()
+        guard stat(file.path, &info) == 0, info.st_mode & S_IFMT == S_IFREG,
               let handle = try? FileHandle(forReadingFrom: file) else { return .unknown }
         defer { try? handle.close() }
         guard let header = try? handle.read(upToCount: 8) else { return .unknown }

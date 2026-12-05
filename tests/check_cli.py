@@ -1,6 +1,8 @@
 """Check the installed command with files selected as a user would select them."""
 from pathlib import Path
+import hashlib
 import random
+import zlib
 import subprocess
 import sys
 import tempfile
@@ -37,3 +39,29 @@ with tempfile.TemporaryDirectory() as working:
     assert patch.stat().st_size < 4096, patch.stat().st_size
     subprocess.run([command, '--apply', patch, original, result], check=True)
     assert result.read_bytes() == data
+
+    # The in-place codecs must edit a private copy even when the input is a link.
+    old, new = b'abcdef', b'abcxef'
+    original.write_bytes(old)
+    modified.write_bytes(new)
+    source_link = root / 'linked original'
+    source_link.symlink_to(original)
+    patch = root / 'linked.ppf'
+    subprocess.run([command, '--create', original, modified, patch], check=True)
+
+    # A single XOR run at offset three, followed by input, output, and patch CRCs.
+    ups = b'UPS1' + bytes([0x86, 0x86, 0x83, old[3] ^ new[3], 0])
+    for payload in (old, new):
+        ups += zlib.crc32(payload).to_bytes(4, 'little')
+    ups += zlib.crc32(ups).to_bytes(4, 'little')
+    rup = (b'NINJA2'.ljust(2048, bytes(1)) + bytes([1, 0, 0, 1, 6, 1, 6])
+           + hashlib.md5(old).digest() + hashlib.md5(new).digest()
+           + bytes([2, 1, 3, 1, 1, old[3] ^ new[3], 0]))
+    for payload in (patch.read_bytes(), ups, rup):
+        patch.write_bytes(payload)
+        linked_patch = root / 'linked patch'
+        linked_patch.symlink_to(patch)
+        subprocess.run([command, '--apply', linked_patch, source_link, result], check=True)
+        assert not result.is_symlink() and result.read_bytes() == new
+        assert original.read_bytes() == old
+        linked_patch.unlink()

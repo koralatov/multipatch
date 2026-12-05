@@ -22,6 +22,13 @@ enum PatchEngine {
         return warning
     }
 
+    private static func makeWorkingCopy(of input: URL, at output: URL) throws {
+        // These two codecs edit their input in place. Copy the file behind any
+        // symbolic link so they can only modify a private, writable file.
+        try FileManager.default.copyItem(at: input.resolvingSymlinksInPath(), to: output)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: output.path)
+    }
+
     private static func process(create: Bool, format: PatchFormat, first: URL, second: URL,
                                 output: URL, ignoreChecksum: Bool) throws -> String {
         let a = first.path, b = second.path, out = output.path
@@ -43,7 +50,7 @@ enum PatchEngine {
             if result.status == MPFlipsWarning { return "Warning: " + message }
             throw PatchError("Failed to " + (create ? "create " : "apply ") + format.name + " patch: " + message)
         case .ppf:
-            if !create { try FileManager.default.copyItem(at: second, to: output) }
+            if !create { try makeWorkingCopy(of: second, at: output) }
             let status = create ? makePPF(a, b, out) : applyPPF(out, a)
             switch status {
             case 0: break
@@ -54,7 +61,7 @@ enum PatchEngine {
             }
         case .rup:
             guard !create else { throw PatchError("Ninja patch creation is unavailable.") }
-            try FileManager.default.copyItem(at: second, to: output)
+            try makeWorkingCopy(of: second, at: output)
             switch rup2_apply(a, out) {
             case 0: break
             case RUP_MD5_MISMATCH: throw PatchError("The original file does not match the Ninja patch checksum.")
