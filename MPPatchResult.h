@@ -11,8 +11,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MPPatchResult : NSObject
 +(MPPatchResult*)newMessage:(NSString*)message isWarning:(BOOL)warning;
-@property BOOL IsWarning;
-@property (copy) NSString* Message;
+@property BOOL IsWarning NS_SWIFT_NAME(isWarning);
+@property (copy) NSString* Message NS_SWIFT_NAME(message);
 
 @end
 

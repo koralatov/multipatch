@@ -330,8 +330,8 @@
 		};
 		A789C3043C6417A5DF9C5EC2 = {
 			isa = "PBXFileReference";
-			path = "cmdMultiPatch/main.m";
-			lastKnownFileType = "sourcecode.c.objc";
+			path = "cmdMultiPatch/main.swift";
+			lastKnownFileType = "sourcecode.swift";
 			sourceTree = "SOURCE_ROOT";
 		};
 		44DB3CBFCC2152A3E369816E = {
@@ -371,6 +371,7 @@
 			name = "Debug";
 			buildSettings = {
 				PRODUCT_NAME = "cmdMultiPatch";
+				SWIFT_OBJC_BRIDGING_HEADER = "MPEngine.h";
 				OTHER_LDFLAGS = ("-lbz2", "-llzma", "-lc++", "-framework", "Foundation");
 			};
 		};
@@ -379,6 +380,7 @@
 			name = "Release";
 			buildSettings = {
 				PRODUCT_NAME = "cmdMultiPatch";
+				SWIFT_OBJC_BRIDGING_HEADER = "MPEngine.h";
 				OTHER_LDFLAGS = ("-lbz2", "-llzma", "-lc++", "-framework", "Foundation");
 			};
 		};
