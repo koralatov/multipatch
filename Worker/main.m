@@ -22,17 +22,14 @@ static NSString *inputName(NSString *base, NSString *ext) {
 }
 
 @interface MPWorker : NSObject <NSXPCListenerDelegate, MPWorkerProtocol>
-@property (atomic, copy) NSString *directory;
+@property (atomic) BOOL cancelled;
 @end
 @implementation MPWorker
 - (BOOL)listener:(NSXPCListener *)listener shouldAcceptNewConnection:(NSXPCConnection *)connection {
+    MPWorker *job = [MPWorker new];
     connection.exportedInterface = [NSXPCInterface interfaceWithProtocol:@protocol(MPWorkerProtocol)];
-    connection.exportedObject = self;
-    connection.invalidationHandler = ^{
-        NSString *dir = self.directory;
-        if (dir) [NSFileManager.defaultManager removeItemAtPath:dir error:NULL];
-        _exit(0);
-    };
+    connection.exportedObject = job;
+    connection.invalidationHandler = ^{ job.cancelled = YES; };
     [connection resume];
     return YES;
 }
@@ -43,7 +40,6 @@ static NSString *inputName(NSString *base, NSString *ext) {
                reply:(void (^)(BOOL, NSString *))reply {
     NSFileManager *fm = NSFileManager.defaultManager;
     NSString *dir = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
-    self.directory = dir;
     NSError *error = nil;
     BOOL ok = [fm createDirectoryAtPath:dir withIntermediateDirectories:NO
                              attributes:@{NSFilePosixPermissions:@0700} error:&error];
@@ -52,9 +48,16 @@ static NSString *inputName(NSString *base, NSString *ext) {
     NSString *out = [dir stringByAppendingPathComponent:@"result"];
     NSString *message = error.localizedDescription ?: @"Could not prepare the patch files.";
     if (ok && materialise(first, a) && materialise(second, b)) {
-        MPSettings.IgnoreXDeltaChecksum = ignore;
-        MPPatchResult *result = MPRunPatch(create, (PatchFormat)format, a, b, out);
-        ok = !result || result.IsWarning;
+        MPPatchResult *result = nil;
+        // The legacy encoders share process state. A cancelled client can
+        // discard its destination immediately while an encoder winds down.
+        @synchronized ([MPWorker class]) {
+            if (!self.cancelled) {
+                MPSettings.IgnoreXDeltaChecksum = ignore;
+                result = MPRunPatch(create, (PatchFormat)format, a, b, out);
+            }
+        }
+        ok = !self.cancelled && (!result || result.IsWarning);
         message = result.Message ?: @"";
         if (ok) {
             NSFileHandle *file = [NSFileHandle fileHandleForReadingAtPath:out];

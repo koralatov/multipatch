@@ -28,3 +28,12 @@ jobs:
         run: |
           python3 tests/test_engines.py
           python3 tests/check_cli.py "$RUNNER_TEMP/products/cmdMultiPatch"
+      - name: Create and apply a patch through the embedded service
+        run: |
+          app="$RUNNER_TEMP/test/MultiPatch.app"
+          mkdir -p "$RUNNER_TEMP/test" "$RUNNER_TEMP/fixture"
+          ditto "$RUNNER_TEMP/products/MultiPatch.app" "$app"
+          xcrun clang -fobjc-arc -I. tests/check_worker.m MPJob.m MPFormats.m -framework Foundation \
+            -o "$app/Contents/MacOS/MultiPatch"
+          codesign --force --sign - "$app"
+          "$app/Contents/MacOS/MultiPatch" "$RUNNER_TEMP/fixture"
