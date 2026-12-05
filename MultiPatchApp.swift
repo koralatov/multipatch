@@ -8,20 +8,21 @@ private struct FileRow: View {
     let accept: (URL) -> Void
 
     var body: some View {
-        LabeledContent(title) {
-            HStack {
-                Text(url?.lastPathComponent ?? "No file selected")
-                    .foregroundStyle(url == nil ? .secondary : .primary)
-                    .lineLimit(1).truncationMode(.middle).help(url?.path ?? title)
-                    .accessibilityLabel(title).accessibilityValue(url?.path ?? "No file selected")
-                Spacer()
-                Button("Choose…", action: choose).accessibilityLabel("Choose " + title.lowercased())
-            }
-            .dropDestination(for: URL.self) { urls, _ in
-                guard urls.count == 1, let file = urls.first, file.isFileURL else { return false }
-                accept(file)
-                return true
-            }
+        GridRow {
+            Text(title).gridColumnAlignment(.trailing).accessibilityHidden(true)
+            Text(url?.lastPathComponent ?? "No file selected")
+                .foregroundStyle(.primary)
+                .lineLimit(1).truncationMode(.middle).help(url?.path ?? title)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityHidden(true)
+            Button("Choose…", action: choose)
+                .accessibilityLabel("Choose " + title.lowercased())
+                .accessibilityValue(url?.path ?? "No file selected")
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard urls.count == 1, let file = urls.first, file.isFileURL else { return false }
+            accept(file)
+            return true
         }
     }
 }
@@ -35,8 +36,8 @@ private struct PatchWindow: View {
             Group {
                 Picker("Operation", selection: $session.operation) {
                     ForEach(PatchOperation.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }.pickerStyle(.segmented).labelsHidden()
-                Form {
+                }.pickerStyle(.segmented).labelsHidden().accessibilityLabel("Patch operation")
+                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                     if !session.creating {
                         FileRow(title: "Patch", url: session.patch, choose: { session.choose("Choose a Patch", accept: session.open) }, accept: session.open)
                     }
@@ -45,15 +46,25 @@ private struct PatchWindow: View {
                     if session.creating {
                         FileRow(title: "Modified file", url: session.modified,
                                 choose: { session.choose("Choose the Modified File") { session.modified = $0 } }, accept: { session.modified = $0 })
-                        Picker("Format", selection: $session.encoder) {
-                            ForEach(Encoder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        GridRow {
+                            Text("Format").accessibilityHidden(true)
+                            Menu {
+                                Picker("Format", selection: $session.encoder) {
+                                    ForEach(Encoder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                                }.pickerStyle(.inline)
+                            } label: {
+                                Text(session.encoder.rawValue)
+                            }
+                            .accessibilityLabel("Patch format")
+                            .accessibilityValue(session.encoder.rawValue)
+                            .gridCellColumns(2)
                         }
                     } else if session.patchType == "XDelta" {
                         VStack(alignment: .leading, spacing: 4) {
                             Toggle("Ignore checksum for this patch", isOn: $session.ignoreChecksum)
                             if session.ignoreChecksum {
                                 Text("The result may be incorrect if the original file is a different version.")
-                                    .font(.callout).foregroundStyle(.secondary)
+                                    .font(.callout).foregroundStyle(.primary)
                             }
                         }
                     }
