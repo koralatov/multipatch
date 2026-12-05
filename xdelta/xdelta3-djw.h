@@ -1590,7 +1590,12 @@ djw_decode_1_2 (xd3_stream     *stream,
       if (mtf <= RUN_1)
 	{
 	  /* Repetition. */
-	  rep = ((mtf + 1) << s);
+	  if (s >= SIZEOF_USIZE_T * 8 || mtf + 1 > ((elts - n) >> s))
+            {
+              stream->msg = "secondary decoder invalid repeat code";
+              return XD3_INVALID_INPUT;
+            }
+          rep = ((mtf + 1) << s);
 	  mtf = 0;
 	  s += 1;
 	}
@@ -1698,7 +1703,8 @@ xd3_decode_huff (xd3_stream     *stream,
 
     /* Nested scope: code length decoder tables. */
     {
-      uint8_t clen      [DJW_MAX_GROUPS][ALPHABET_SIZE];
+      /* The prefix decoder walks all group lengths as one sequence. */
+      uint8_t clen[DJW_MAX_GROUPS * ALPHABET_SIZE];
       uint8_t cl_inorder[DJW_TOTAL_CODES];
       usize_t cl_base   [DJW_MAX_CLCLEN+2];
       usize_t cl_limit  [DJW_MAX_CLCLEN+2];
@@ -1715,13 +1721,13 @@ xd3_decode_huff (xd3_stream     *stream,
       if ((ret = djw_decode_prefix (stream, & bstate, & input, input_end,
 				    cl_inorder, cl_base, cl_limit,
 				    & cl_minlen, & cl_maxlen, cl_mtf,
-				    groups, clen[0]))) { goto fail; }
+				    groups, clen))) { goto fail; }
 
       /* Prepare the actual decoding tables. */
       for (gp = 0; gp < groups; gp += 1)
 	{
 	  djw_build_decoder (stream, ALPHABET_SIZE, DJW_MAX_CODELEN,
-			     clen[gp], inorder[gp], base[gp], limit[gp],
+			     clen + gp * ALPHABET_SIZE, inorder[gp], base[gp], limit[gp],
 			     & minlen[gp], & maxlen[gp]);
 	}
     }
