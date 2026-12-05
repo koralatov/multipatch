@@ -54,148 +54,92 @@ static off_t offtin(unsigned char *buf)
 	return y;
 }
 
-int bspatch_perform(char* oldfile, char* newfile, char* patchfile)
-{
-	FILE * f, * cpf, * dpf, * epf;
-	BZFILE * cpfbz2, * dpfbz2, * epfbz2;
-	int cbz2err, dbz2err, ebz2err;
-	int fd;
-	ssize_t oldsize,newsize;
-	ssize_t bzctrllen,bzdatalen;
-	unsigned char header[32],buf[8];
-	unsigned char *old, *new;
-	off_t oldpos,newpos;
-	off_t ctrl[3];
-	off_t lenread;
-	off_t i;
+#include <stdint.h>
+#include <sys/stat.h>
 
-	//if(argc!=4) errx(1,"usage: %s oldfile newfile patchfile\n",argv[0]);
+struct reader {
+    FILE *file;
+    BZFILE *stream;
+};
 
-	/* Open patch file */
-	if ((f = fopen(patchfile, "r")) == NULL)
-		return 1; //err(1, "fopen(%s)", patchfile);
+static int openReader(struct reader *r, const char *path, off_t offset) {
+    int error;
+    r->file = fopen(path, "rb");
+    if (!r->file || fseeko(r->file, offset, SEEK_SET)) return 0;
+    r->stream = BZ2_bzReadOpen(&error, r->file, 0, 0, NULL, 0);
+    return r->stream && error == BZ_OK;
+}
 
-	/*
-	File format:
-		0	8	"BSDIFF40"
-		8	8	X
-		16	8	Y
-		24	8	sizeof(newfile)
-		32	X	bzip2(control block)
-		32+X	Y	bzip2(diff block)
-		32+X+Y	???	bzip2(extra block)
-	with control block a set of triples (x,y,z) meaning "add x bytes
-	from oldfile to x bytes from the diff block; copy y bytes from the
-	extra block; seek forwards in oldfile by z bytes".
-	*/
+static int readExact(struct reader *r, unsigned char *data, int count) {
+    int error;
+    int n = BZ2_bzRead(&error, r->stream, data, count);
+    return n == count && (error == BZ_OK || error == BZ_STREAM_END);
+}
 
-	/* Read header */
-	if (fread(header, 1, 32, f) < 32) {
-		if (feof(f))
-			return 2; //errx(1, "Corrupt patch\n");
-		return 1; //err(1, "fread(%s)", patchfile);
-	}
-
-	/* Check for appropriate magic */
-	if (memcmp(header, "BSDIFF40", 8) != 0)
-		return 2;//errx(1, "Corrupt patch\n");
-
-	/* Read lengths from header */
-	bzctrllen=offtin(header+8);
-	bzdatalen=offtin(header+16);
-	newsize=offtin(header+24);
-	if((bzctrllen<0) || (bzdatalen<0) || (newsize<0))
-		return 2; //errx(1,"Corrupt patch\n");
-
-	/* Close patch file and re-open it via libbzip2 at the right places */
-	if (fclose(f))
-		return 1; //err(1, "fclose(%s)", patchfile);
-	if ((cpf = fopen(patchfile, "r")) == NULL)
-		return 1; //err(1, "fopen(%s)", patchfile);
-	if (fseeko(cpf, 32, SEEK_SET))
-		return 1; //err(1, "fseeko(%s, %lld)", patchfile, (long long)32);
-	if ((cpfbz2 = BZ2_bzReadOpen(&cbz2err, cpf, 0, 0, NULL, 0)) == NULL)
-		return 1; //errx(1, "BZ2_bzReadOpen, bz2err = %d", cbz2err);
-	if ((dpf = fopen(patchfile, "r")) == NULL)
-		return 1; //err(1, "fopen(%s)", patchfile);
-	if (fseeko(dpf, 32 + bzctrllen, SEEK_SET))
-		return 1; //err(1, "fseeko(%s, %lld)", patchfile, (long long)(32 + bzctrllen));
-	if ((dpfbz2 = BZ2_bzReadOpen(&dbz2err, dpf, 0, 0, NULL, 0)) == NULL)
-		return 1; //errx(1, "BZ2_bzReadOpen, bz2err = %d", dbz2err);
-	if ((epf = fopen(patchfile, "r")) == NULL)
-		return 1; //err(1, "fopen(%s)", patchfile);
-	if (fseeko(epf, 32 + bzctrllen + bzdatalen, SEEK_SET))
-		return 1; //err(1, "fseeko(%s, %lld)", patchfile, (long long)(32 + bzctrllen + bzdatalen));
-	if ((epfbz2 = BZ2_bzReadOpen(&ebz2err, epf, 0, 0, NULL, 0)) == NULL)
-		return 1; //errx(1, "BZ2_bzReadOpen, bz2err = %d", ebz2err);
-
-	if(((fd=open(oldfile,O_RDONLY,0))<0) ||
-		((oldsize=lseek(fd,0,SEEK_END))==-1) ||
-		((old=malloc(oldsize+1))==NULL) ||
-		(lseek(fd,0,SEEK_SET)!=0) ||
-		(read(fd,old,oldsize)!=oldsize) ||
-		(close(fd)==-1)) return 1; //err(1,"%s",oldfile);
-	if((new=malloc(newsize+1))==NULL) err(1,NULL);
-
-	oldpos=0;newpos=0;
-	while(newpos<newsize) {
-		/* Read control data */
-		for(i=0;i<=2;i++) {
-			lenread = BZ2_bzRead(&cbz2err, cpfbz2, buf, 8);
-			if ((lenread < 8) || ((cbz2err != BZ_OK) &&
-			    (cbz2err != BZ_STREAM_END)))
-				return 2; //errx(1, "Corrupt patch\n");
-			ctrl[i]=offtin(buf);
-		};
-
-		/* Sanity-check */
-		if(newpos+ctrl[0]>newsize)
-			return 2; //errx(1,"Corrupt patch\n");
-
-		/* Read diff string */
-		lenread = BZ2_bzRead(&dbz2err, dpfbz2, new + newpos, ctrl[0]);
-		if ((lenread < ctrl[0]) ||
-		    ((dbz2err != BZ_OK) && (dbz2err != BZ_STREAM_END)))
-			return 2; //errx(1, "Corrupt patch\n");
-
-		/* Add old data to diff string */
-		for(i=0;i<ctrl[0];i++)
-			if((oldpos+i>=0) && (oldpos+i<oldsize))
-				new[newpos+i]+=old[oldpos+i];
-
-		/* Adjust pointers */
-		newpos+=ctrl[0];
-		oldpos+=ctrl[0];
-
-		/* Sanity-check */
-		if(newpos+ctrl[1]>newsize)
-			return 2; //errx(1,"Corrupt patch\n");
-
-		/* Read extra string */
-		lenread = BZ2_bzRead(&ebz2err, epfbz2, new + newpos, ctrl[1]);
-		if ((lenread < ctrl[1]) ||
-		    ((ebz2err != BZ_OK) && (ebz2err != BZ_STREAM_END)))
-			return 2; //errx(1, "Corrupt patch\n");
-
-		/* Adjust pointers */
-		newpos+=ctrl[1];
-		oldpos+=ctrl[2];
-	};
-
-	/* Clean up the bzip2 reads */
-	BZ2_bzReadClose(&cbz2err, cpfbz2);
-	BZ2_bzReadClose(&dbz2err, dpfbz2);
-	BZ2_bzReadClose(&ebz2err, epfbz2);
-	if (fclose(cpf) || fclose(dpf) || fclose(epf))
-		return 1; //err(1, "fclose(%s)", patchfile);
-
-	/* Write the new file */
-	if(((fd=open(newfile,O_CREAT|O_TRUNC|O_WRONLY,0666))<0) ||
-		(write(fd,new,newsize)!=newsize) || (close(fd)==-1))
-		return 1; //err(1,"%s",newfile);
-
-	free(new);
-	free(old);
-
-	return 0;
+int bspatch_perform(char *oldfile, char *newfile, char *patchfile) {
+    struct reader readers[3] = {0};
+    FILE *headerFile = fopen(patchfile, "rb"), *old = NULL, *output = NULL;
+    unsigned char header[32], data[65536], source[65536];
+    struct stat patchInfo, oldInfo;
+    int result = 1;
+    if (!headerFile || fstat(fileno(headerFile), &patchInfo)) goto done;
+    result = 2;
+    if (fread(header, 1, 32, headerFile) != 32 || memcmp(header, "BSDIFF40", 8)) goto done;
+    off_t control = offtin(header + 8), diff = offtin(header + 16), remaining = offtin(header + 24);
+    if (control < 0 || diff < 0 || remaining < 0 || control > patchInfo.st_size - 32 ||
+        diff > patchInfo.st_size - 32 - control) goto done;
+    result = 1;
+    if (!openReader(&readers[0], patchfile, 32) || !openReader(&readers[1], patchfile, 32 + control) ||
+        !openReader(&readers[2], patchfile, 32 + control + diff)) goto done;
+    old = fopen(oldfile, "rb");
+    if (!old || fstat(fileno(old), &oldInfo)) goto done;
+    output = fopen(newfile, "wb");
+    if (!output) goto done;
+    off_t pos = 0;
+    while (remaining > 0) {
+        off_t ctrl[3];
+        result = 2;
+        for (int i = 0; i < 3; i++) {
+            if (!readExact(&readers[0], header, 8)) goto done;
+            ctrl[i] = offtin(header);
+        }
+        if (ctrl[0] < 0 || ctrl[1] < 0 || ctrl[0] > remaining || ctrl[1] > remaining - ctrl[0]) goto done;
+        for (int part = 0; part < 2; part++) {
+            for (off_t left = ctrl[part]; left > 0;) {
+                int n = left < (off_t)sizeof(data) ? (int)left : (int)sizeof(data);
+                if (!readExact(&readers[part + 1], data, n)) goto done;
+                if (part == 0) {
+                    off_t next;
+                    if (__builtin_add_overflow(pos, n, &next)) goto done;
+                    // BSDIFF treats source bytes outside the file as zero.
+                    off_t first = pos < 0 ? 0 : pos;
+                    off_t end = next < oldInfo.st_size ? next : oldInfo.st_size;
+                    if (first < end) {
+                        size_t size = (size_t)(end - first);
+                        if (fseeko(old, first, SEEK_SET) || fread(source, 1, size, old) != size) {
+                            result = 1;
+                            goto done;
+                        }
+                        for (size_t i = 0; i < size; i++) data[(size_t)(first - pos) + i] += source[i];
+                    }
+                    pos = next;
+                }
+                if (fwrite(data, 1, n, output) != (size_t)n) { result = 1; goto done; }
+                remaining -= n;
+                left -= n;
+            }
+        }
+        if (__builtin_add_overflow(pos, ctrl[2], &pos)) goto done;
+    }
+    result = 0;
+done:
+    for (int i = 0; i < 3; i++) {
+        int error;
+        if (readers[i].stream) BZ2_bzReadClose(&error, readers[i].stream);
+        if (readers[i].file) fclose(readers[i].file);
+    }
+    if (headerFile) fclose(headerFile);
+    if (old) fclose(old);
+    if (output && fclose(output)) result = 1;
+    return result;
 }
