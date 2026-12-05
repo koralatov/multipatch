@@ -40,7 +40,7 @@ final class InterfaceTests: XCTestCase {
         XCTAssertTrue(window.buttons["Choose modified file"].exists)
         let ips = window.radioButtons["IPS"]
         ips.click()
-        XCTAssertEqual(ips.value as? String, "1")
+        XCTAssertEqual((ips.value as? NSNumber)?.boolValue, true)
         try audit(app)
 
         app.menuBars.menuBarItems["Help"].click()
