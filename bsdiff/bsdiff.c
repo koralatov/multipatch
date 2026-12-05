@@ -31,6 +31,8 @@ __FBSDID("$FreeBSD: src/usr.bin/bsdiff/bsdiff/bsdiff.c,v 1.1 2005/08/06 01:59:05
 #include <sys/types.h>
 
 #include <bzlib.h>
+#include <stdint.h>
+#include <sys/stat.h>
 #include <err.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -193,12 +195,57 @@ static void offtout(off_t x,u_char *buf)
 	if(x<0) buf[7]|=0x80;
 }
 
+static int readImage(const char *path, u_char **bytes, off_t *size, uintmax_t limit)
+{
+    FILE *file = fopen(path, "rb");
+    if (!file) return 1;
+    struct stat info;
+    int result = 1;
+    if (fstat(fileno(file), &info) == 0 && info.st_size >= 0) {
+        *size = info.st_size;
+        result = 5;
+        if ((uintmax_t)*size <= limit && (*bytes = malloc((size_t)*size + 1))) {
+            result = fread(*bytes, 1, (size_t)*size, file) == (size_t)*size ? 0 : 1;
+        }
+    }
+    return fclose(file) == 0 ? result : 1;
+}
+
+static void abandonBlock(FILE *file, BZFILE *stream)
+{
+    /* libbz2 checks the FILE error flag even when discarding a stream. */
+    int error;
+    clearerr(file);
+    BZ2_bzWriteClose(&error, stream, 1, NULL, NULL);
+}
+
+static int writeBlock(FILE *file, u_char *data, off_t length)
+{
+    int error;
+    BZFILE *stream = BZ2_bzWriteOpen(&error, file, 9, 0, 0);
+    if (!stream) return 0;
+    while (length > 0) {
+        int count = length < 65536 ? (int)length : 65536;
+        BZ2_bzWrite(&error, stream, data, count);
+        if (error != BZ_OK) {
+            abandonBlock(file, stream);
+            return 0;
+        }
+        data += count;
+        length -= count;
+    }
+    BZ2_bzWriteClose(&error, stream, 0, NULL, NULL);
+    if (error == BZ_OK) return 1;
+    abandonBlock(file, stream);
+    return 0;
+}
+
 int bsdiff_perform(char* oldfile, char* newfile, char* patchfile)
 {
-	int fd;
-	u_char *old,*new;
+	int result;
+	u_char *old = NULL, *new = NULL;
 	off_t oldsize,newsize;
-	off_t *I,*V;
+	off_t *I = NULL, *V = NULL;
 	off_t scan,pos,len;
 	off_t lastscan,lastpos,lastoffset;
 	off_t oldscore,scsc;
@@ -206,48 +253,38 @@ int bsdiff_perform(char* oldfile, char* newfile, char* patchfile)
 	off_t overlap,Ss,lens;
 	off_t i;
 	off_t dblen,eblen;
-	u_char *db,*eb;
+	u_char *db = NULL, *eb = NULL;
 	u_char buf[8];
 	u_char header[32];
-	FILE * pf;
-	BZFILE * pfbz2;
+	FILE *pf = NULL;
+	BZFILE *pfbz2 = NULL;
 	int bz2err;
 
-	//if(argc!=4) errx(1,"usage: %s oldfile newfile patchfile\n",argv[0]);
-
-	/* Allocate oldsize+1 bytes instead of oldsize bytes to ensure
-		that we never try to malloc(0) and get a NULL pointer */
-	if(((fd=open(oldfile,O_RDONLY,0))<0) ||
-		((oldsize=lseek(fd,0,SEEK_END))==-1) ||
-		((old=malloc(oldsize+1))==NULL) ||
-		(lseek(fd,0,SEEK_SET)!=0) ||
-		(read(fd,old,oldsize)!=oldsize) ||
-		(close(fd)==-1)) return 1; //err(1,"%s",oldfile);
-
-	if(((I=malloc((oldsize+1)*sizeof(off_t)))==NULL) ||
-		((V=malloc((oldsize+1)*sizeof(off_t)))==NULL)) return 5;
-
-	qsufsort(I,V,old,oldsize);
-
+	/* Keep suffix-array allocations and signed offset arithmetic in range. */
+	result = readImage(oldfile, &old, &oldsize, PTRDIFF_MAX / sizeof(off_t) - 1);
+	if (result) goto done;
+	result = 5;
+	size_t indexBytes = ((size_t)oldsize + 1) * sizeof(off_t);
+	I = malloc(indexBytes);
+	V = malloc(indexBytes);
+	if (!I || !V) goto done;
+	qsufsort(I, V, old, oldsize);
 	free(V);
+	V = NULL;
 
-	/* Allocate newsize+1 bytes instead of newsize bytes to ensure
-		that we never try to malloc(0) and get a NULL pointer */
-	if(((fd=open(newfile,O_RDONLY,0))<0) ||
-		((newsize=lseek(fd,0,SEEK_END))==-1) ||
-		((new=malloc(newsize+1))==NULL) ||
-		(lseek(fd,0,SEEK_SET)!=0) ||
-		(read(fd,new,newsize)!=newsize) ||
-		(close(fd)==-1)) return 1; //err(1,"%s",newfile);
-
-	if(((db=malloc(newsize+1))==NULL) ||
-		((eb=malloc(newsize+1))==NULL)) return 5; //err(1,NULL);
+	result = readImage(newfile, &new, &newsize, PTRDIFF_MAX / 4);
+	if (result) goto done;
+	result = 5;
+	db = malloc((size_t)newsize + 1);
+	eb = malloc((size_t)newsize + 1);
+	if (!db || !eb) goto done;
+	result = 1;
 	dblen=0;
 	eblen=0;
 
 	/* Create the patch file */
 	if ((pf = fopen(patchfile, "w")) == NULL)
-		return 1; //err(1, "%s", patchfile);
+		goto done;
 
 	/* Header is
 		0	8	 "BSDIFF40"
@@ -264,11 +301,11 @@ int bsdiff_perform(char* oldfile, char* newfile, char* patchfile)
 	offtout(0, header + 16);
 	offtout(newsize, header + 24);
 	if (fwrite(header, 32, 1, pf) != 1)
-		return 1; //err(1, "fwrite(%s)", patchfile);
+		goto done;
 
 	/* Compute the differences, writing ctrl as we go */
 	if ((pfbz2 = BZ2_bzWriteOpen(&bz2err, pf, 9, 0, 0)) == NULL)
-		return 1; //errx(1, "BZ2_bzWriteOpen, bz2err = %d", bz2err);
+		goto done;
 	scan=0;len=0;
 	lastscan=0;lastpos=0;lastoffset=0;
 	while(scan<newsize) {
@@ -334,17 +371,17 @@ int bsdiff_perform(char* oldfile, char* newfile, char* patchfile)
 			offtout(lenf,buf);
 			BZ2_bzWrite(&bz2err, pfbz2, buf, 8);
 			if (bz2err != BZ_OK)
-				return 1; //errx(1, "BZ2_bzWrite, bz2err = %d", bz2err);
+				goto done;
 
 			offtout((scan-lenb)-(lastscan+lenf),buf);
 			BZ2_bzWrite(&bz2err, pfbz2, buf, 8);
 			if (bz2err != BZ_OK)
-				return 1; //errx(1, "BZ2_bzWrite, bz2err = %d", bz2err);
+				goto done;
 
 			offtout((pos-lenb)-(lastpos+lenf),buf);
 			BZ2_bzWrite(&bz2err, pfbz2, buf, 8);
 			if (bz2err != BZ_OK)
-				return 1; //errx(1, "BZ2_bzWrite, bz2err = %d", bz2err);
+				goto done;
 
 			lastscan=scan-lenb;
 			lastpos=pos-lenb;
@@ -353,52 +390,40 @@ int bsdiff_perform(char* oldfile, char* newfile, char* patchfile)
 	};
 	BZ2_bzWriteClose(&bz2err, pfbz2, 0, NULL, NULL);
 	if (bz2err != BZ_OK)
-		return 1; //errx(1, "BZ2_bzWriteClose, bz2err = %d", bz2err);
+		goto done;
+
+	pfbz2 = NULL;
 
 	/* Compute size of compressed ctrl data */
 	if ((len = ftello(pf)) == -1)
-		return 1; //err(1, "ftello");
+		goto done;
 	offtout(len-32, header + 8);
 
 	/* Write compressed diff data */
-	if ((pfbz2 = BZ2_bzWriteOpen(&bz2err, pf, 9, 0, 0)) == NULL)
-		return 1; //errx(1, "BZ2_bzWriteOpen, bz2err = %d", bz2err);
-	BZ2_bzWrite(&bz2err, pfbz2, db, dblen);
-	if (bz2err != BZ_OK)
-		return 1; //errx(1, "BZ2_bzWrite, bz2err = %d", bz2err);
-	BZ2_bzWriteClose(&bz2err, pfbz2, 0, NULL, NULL);
-	if (bz2err != BZ_OK)
-		return 1; //errx(1, "BZ2_bzWriteClose, bz2err = %d", bz2err);
+	if (!writeBlock(pf, db, dblen)) goto done;
 
 	/* Compute size of compressed diff data */
 	if ((newsize = ftello(pf)) == -1)
-		return 1; //err(1, "ftello");
+		goto done;
 	offtout(newsize - len, header + 16);
 
 	/* Write compressed extra data */
-	if ((pfbz2 = BZ2_bzWriteOpen(&bz2err, pf, 9, 0, 0)) == NULL)
-		return 1; //errx(1, "BZ2_bzWriteOpen, bz2err = %d", bz2err);
-	BZ2_bzWrite(&bz2err, pfbz2, eb, eblen);
-	if (bz2err != BZ_OK)
-		return 1; //errx(1, "BZ2_bzWrite, bz2err = %d", bz2err);
-	BZ2_bzWriteClose(&bz2err, pfbz2, 0, NULL, NULL);
-	if (bz2err != BZ_OK)
-		return 1; //errx(1, "BZ2_bzWriteClose, bz2err = %d", bz2err);
+	if (!writeBlock(pf, eb, eblen)) goto done;
 
 	/* Seek to the beginning, write the header, and close the file */
 	if (fseeko(pf, 0, SEEK_SET))
-		return 1; //err(1, "fseeko");
+		goto done;
 	if (fwrite(header, 32, 1, pf) != 1)
-		return 1; //err(1, "fwrite(%s)", patchfile);
-	if (fclose(pf))
-		return 1; //err(1, "fclose");
-
-	/* Free the memory we used */
+		goto done;
+	result = 0;
+done:
+	if (pfbz2) abandonBlock(pf, pfbz2);
+	if (pf && fclose(pf)) result = 1;
 	free(db);
 	free(eb);
+	free(V);
 	free(I);
 	free(old);
 	free(new);
-
-	return 0;
+	return result;
 }
