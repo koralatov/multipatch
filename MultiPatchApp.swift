@@ -1,6 +1,5 @@
 import AppKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 private struct FileRow: View {
     let title: String
@@ -72,6 +71,7 @@ private struct PatchWindow: View {
                     Button("Cancel") { job.cancel() }.keyboardShortcut(.cancelAction)
                 } else {
                     Button(session.creating ? "Create Patch…" : "Apply Patch…") { session.run() }
+                        .accessibilityIdentifier("runPatch")
                         .keyboardShortcut(.defaultAction).disabled(!session.ready)
                 }
             }
@@ -92,6 +92,10 @@ struct MultiPatchApp: App {
         Window("MultiPatch", id: "patch") { PatchWindow(session: session) }
             .windowResizability(.contentSize)
             .commands {
+                CommandGroup(replacing: .help) {
+                    Button("MultiPatch Help") { NSApp.showHelp(nil) }
+                        .keyboardShortcut("?")
+                }
                 CommandGroup(after: .newItem) {
                     Button("Open Patch…") { session.choose("Choose a Patch", accept: session.open) }
                         .keyboardShortcut("o").disabled(session.job != nil)

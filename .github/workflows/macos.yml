@@ -13,7 +13,7 @@ jobs:
         run: test -f "$(brew --prefix xz)/include/lzma.h" || brew install xz
       - name: Build universal app and command
         run: |
-          xcodebuild -project MultiPatch.xcodeproj -alltargets -configuration Release \
+          xcodebuild -project MultiPatch.xcodeproj -target MultiPatcher -target cmdMultiPatch -configuration Release \
             ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/products" build
       - name: Verify the app and embedded worker
         run: |
@@ -37,3 +37,12 @@ jobs:
             -o "$app/Contents/MacOS/MultiPatch"
           codesign --force --sign - "$app"
           "$app/Contents/MacOS/MultiPatch" "$RUNNER_TEMP/fixture"
+      - name: Check the built Help book
+        run: |
+          resources="$RUNNER_TEMP/products/MultiPatch.app/Contents/Resources"
+          test -s "$resources/MultiPatch.help/Contents/Resources/en.lproj/MultiPatch.helpindex"
+          test -f "$resources/MultiPatch.help/Contents/Resources/en.lproj/index.html"
+      - name: Exercise the windows and run accessibility audits
+        run: |
+          xcodebuild -project MultiPatch.xcodeproj -scheme MultiPatcher \
+            -destination 'platform=macOS' -parallel-testing-enabled NO test
