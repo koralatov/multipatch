@@ -566,6 +566,17 @@
 			isa = "PBXBuildFile";
 			fileRef = "FFC48140DCECA998FCADFE09";
 		};
+		AAC5E6D72A3142238C992AEA = {
+			isa = "PBXShellScriptBuildPhase";
+			name = "Copy and index MultiPatch Help";
+			files = ();
+			inputPaths = ("$(SRCROOT)/MultiPatch.help/Contents/Info.plist", "$(SRCROOT)/MultiPatch.help/Contents/Resources/en.lproj/InfoPlist.strings", "$(SRCROOT)/MultiPatch.help/Contents/Resources/en.lproj/apply.html", "$(SRCROOT)/MultiPatch.help/Contents/Resources/en.lproj/create.html", "$(SRCROOT)/MultiPatch.help/Contents/Resources/en.lproj/formats.html", "$(SRCROOT)/MultiPatch.help/Contents/Resources/en.lproj/help.css", "$(SRCROOT)/MultiPatch.help/Contents/Resources/en.lproj/index.html", "$(SRCROOT)/MultiPatch.help/Contents/Resources/en.lproj/problems.html");
+			outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/MultiPatch.help/Contents/Resources/en.lproj/MultiPatch.helpindex");
+			shellPath = "/bin/sh";
+			shellScript = "set -eu\nbook=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/MultiPatch.help\"\nditto \"$SRCROOT/MultiPatch.help\" \"$book\"\npages=\"$book/Contents/Resources/en.lproj\"\n/usr/bin/hiutil -C -a -f \"$pages/MultiPatch.helpindex\" \"$pages\"\n";
+			buildActionMask = "2147483647";
+			runOnlyForDeploymentPostprocessing = "0";
+		};
 		E6E623BC1FA0F5553FEB8952 = {
 			isa = "PBXResourcesBuildPhase";
 			files = ("BBC646D66A49A3A308E0F3E5", "3F359D8F0F04CD1FA2D7A861");
@@ -625,7 +636,7 @@
 		B2B4DE69BE9DD7D3A828A18A = {
 			isa = "PBXNativeTarget";
 			buildConfigurationList = "70492E6B15AA905C3B4B5612";
-			buildPhases = ("76AD4A16302FC2F058BC3963", "E6E623BC1FA0F5553FEB8952", "C7275642CFEAD973497EF0F4");
+			buildPhases = ("76AD4A16302FC2F058BC3963", "E6E623BC1FA0F5553FEB8952", "AAC5E6D72A3142238C992AEA", "C7275642CFEAD973497EF0F4");
 			buildRules = ();
 			dependencies = ("5164A22344D8D69930988649");
 			name = "MultiPatcher";

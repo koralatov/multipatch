@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="AppleTitle" content="MultiPatch Help">
+<title>Choose a patch format</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<nav aria-label="Help"><a href="index.html">MultiPatch Help</a></nav>
+<main><h1>Choose a patch format</h1>
+<p>If you are sharing a patch, choose a format the recipient’s patcher supports.  If you are applying one, MultiPatch identifies the format for you.</p>
+<dl><dt>BPS</dt><dd>Checks the original and result.  Delta can find matching data that has moved.  Linear is useful when edits mostly stay at the same positions.  Both produce a <code>.bps</code> file.</dd>
+<dt>IPS</dt><dd>Use <code>.ips</code> for compatibility with older patchers.  The format does not identify the original by checksum.</dd>
+<dt>PPF</dt><dd>Create a PPF3 patch when the original and modified files have the same size.</dd>
+<dt>XDelta</dt><dd>Use <code>.delta</code> for binary differences, including edits spread across a large file.</dd>
+<dt>BSDiff</dt><dd>Create a <code>.bdf</code> binary patch.  The command also accepts <code>.bsdiff</code>.</dd>
+<dt>UPS and Ninja 2</dt><dd>MultiPatch can apply UPS and single-file Ninja 2 patches.  To create a patch, select one of the formats above.</dd></dl>
+</main>
+</body>
+</html>

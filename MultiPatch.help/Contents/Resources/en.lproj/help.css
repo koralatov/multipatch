@@ -1,0 +1,9 @@
+:root { color-scheme: light dark; font: -apple-system-body; }
+body { font-family: system-ui, sans-serif; line-height: 1.55; max-width: 62ch; margin: 2rem auto; padding: 0 1.25rem; }
+h1, h2 { line-height: 1.2; }
+h2 { font-size: 1.2rem; margin-top: 1.5rem; }
+li, dd { margin-bottom: .65rem; }
+dt { font-weight: bold; }
+dd { margin-left: 0; }
+a { color: LinkText; }
+code { overflow-wrap: anywhere; }

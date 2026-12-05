@@ -171,5 +171,9 @@
 			</dict>
 		</dict>
 	</array>
+	<key>CFBundleHelpBookFolder</key>
+	<string>MultiPatch.help</string>
+	<key>CFBundleHelpBookName</key>
+	<string>com.koralatov.MultiPatch.help</string>
 </dict>
 </plist>
