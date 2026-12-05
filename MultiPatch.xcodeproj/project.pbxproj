@@ -46,6 +46,7 @@
 		9ED6066F126D30DC004782CA /* bspatch.c in Sources */ = {isa = PBXBuildFile; fileRef = 9ED6066D126D30DC004782CA /* bspatch.c */; };
 		9ED60672126D370C004782CA /* BSdiffAdapter.m in Sources */ = {isa = PBXBuildFile; fileRef = 9ED60671126D370C004782CA /* BSdiffAdapter.m */; };
 		9EDB5E2921ACE75A0028764B /* MPPatchResult.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EDB5E2821ACE75A0028764B /* MPPatchResult.m */; };
+		AEDB5E2921ACE75A0028764B /* MPEngine.m in Sources */ = {isa = PBXBuildFile; fileRef = AEDB5E2821ACE75A0028764B /* MPEngine.m */; };
 		9EEA30F111E041B8005B6996 /* xdelta3.c in Sources */ = {isa = PBXBuildFile; fileRef = 9EEA30EF11E041B8005B6996 /* xdelta3.c */; };
 		9EFA6CE611E153B500CBE19A /* XDeltaAdapter.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EFA6CE511E153B500CBE19A /* XDeltaAdapter.m */; };
 		AFFA6CE611E153B500CBE19A /* MPXDeltaStream.c in Sources */ = {isa = PBXBuildFile; fileRef = AFFA6CE511E153B500CBE19A /* MPXDeltaStream.c */; };
@@ -71,6 +72,7 @@
 		9EFB02BF256D7D9C00B583D0 /* XDeltaAdapter.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EFA6CE511E153B500CBE19A /* XDeltaAdapter.m */; };
 		AFFB02BF256D7D9C00B583D0 /* MPXDeltaStream.c in Sources */ = {isa = PBXBuildFile; fileRef = AFFA6CE511E153B500CBE19A /* MPXDeltaStream.c */; };
 		9EFB02C4256D7E1500B583D0 /* MPPatchResult.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EDB5E2821ACE75A0028764B /* MPPatchResult.m */; };
+		AEFB02C4256D7E1500B583D0 /* MPEngine.m in Sources */ = {isa = PBXBuildFile; fileRef = AEDB5E2821ACE75A0028764B /* MPEngine.m */; };
 		9EFB02C9256D7F5800B583D0 /* MPSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EFB02C8256D7F5800B583D0 /* MPSettings.m */; };
 		9EFB02CA256D7F5800B583D0 /* MPSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EFB02C8256D7F5800B583D0 /* MPSettings.m */; };
 		9EFBC84C21B8DEB60005DCA6 /* md5.c in Sources */ = {isa = PBXBuildFile; fileRef = 9EFBC84A21B8DEB60005DCA6 /* md5.c */; };
@@ -217,6 +219,7 @@
 		9ED60671126D370C004782CA /* BSdiffAdapter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = BSdiffAdapter.m; sourceTree = "<group>"; };
 		9EDB5E2721ACE75A0028764B /* MPPatchResult.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MPPatchResult.h; sourceTree = "<group>"; };
 		9EDB5E2821ACE75A0028764B /* MPPatchResult.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MPPatchResult.m; sourceTree = "<group>"; };
+		AEDB5E2821ACE75A0028764B /* MPEngine.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MPEngine.m; sourceTree = "<group>"; };
 		9EEA30B411E03F75005B6996 /* MultiPatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MultiPatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9EEA30EF11E041B8005B6996 /* xdelta3.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = xdelta3.c; sourceTree = "<group>"; };
 		9EEA30F011E041B8005B6996 /* xdelta3.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = xdelta3.h; sourceTree = "<group>"; };
@@ -305,6 +308,7 @@
 				9EBBF6C91EA06D2C00EF26A3 /* MPFileTextField.m */,
 				9EDB5E2721ACE75A0028764B /* MPPatchResult.h */,
 				9EDB5E2821ACE75A0028764B /* MPPatchResult.m */,
+				AEDB5E2821ACE75A0028764B /* MPEngine.m */,
 				9E2C4ADF21B3479300D74816 /* MultiPatchController.h */,
 				9E2C4AE021B3479300D74816 /* MultiPatchController.m */,
 				9EFB02C7256D7F5800B583D0 /* MPSettings.h */,
@@ -683,6 +687,7 @@
 				9ED60672126D370C004782CA /* BSdiffAdapter.m in Sources */,
 				9EBBF6CA1EA06D2C00EF26A3 /* MPFileTextField.m in Sources */,
 				9EDB5E2921ACE75A0028764B /* MPPatchResult.m in Sources */,
+				AEDB5E2921ACE75A0028764B /* MPEngine.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -706,6 +711,7 @@
 				9EFB02A7256D7D7400B583D0 /* RUPAdapter.m in Sources */,
 				9EFB02AA256D7D7900B583D0 /* BSdiffAdapter.m in Sources */,
 				9EFB02C4256D7E1500B583D0 /* MPPatchResult.m in Sources */,
+				AEFB02C4256D7E1500B583D0 /* MPEngine.m in Sources */,
 				9EFB02A4256D7D7000B583D0 /* flips-support.cpp in Sources */,
 				9EFB02B0256D7D7D00B583D0 /* bspatch.c in Sources */,
 				9EFB02AD256D7D7B00B583D0 /* bsdiff.c in Sources */,

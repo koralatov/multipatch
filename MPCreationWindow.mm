@@ -87,59 +87,17 @@
 - (void)selOutputPanelEnd:(NSSavePanel*)panel returnCode:(long)returnCode{
 	if(returnCode == NSOKButton){
 		NSString* selfile = [[panel URL] path];
-        bool bps_delta = false;
-        if([[ddFormats titleOfSelectedItem] hasPrefix:@"UPS"] && ![selfile hasSuffix:@".ups"]){
-            selfile = [selfile stringByAppendingString:@".ups"];
-        }
-        else if([[ddFormats titleOfSelectedItem] hasPrefix:@"Linear BPS"] && ![selfile hasSuffix:@".bps"]){
-            selfile = [selfile stringByAppendingString:@".bps"];
-        }
-        else if([[ddFormats titleOfSelectedItem] hasPrefix:@"Delta BPS"] && ![selfile hasSuffix:@".bps"]){
-            selfile = [selfile stringByAppendingString:@".bps"];
-            bps_delta = true;
-        }
-        else if([[ddFormats titleOfSelectedItem] hasPrefix:@"IPS"] && ![selfile hasSuffix:@".ips"]){
-            selfile = [selfile stringByAppendingString:@".ips"];
-        }
-        else if([[ddFormats titleOfSelectedItem] hasPrefix:@"PPF"] && ![selfile hasSuffix:@".ppf"]){
-            selfile = [selfile stringByAppendingString:@".ppf"];
-        }
-        else if([[ddFormats titleOfSelectedItem] hasPrefix:@"XDelta"] && ![selfile hasSuffix:@".delta"]){
-            selfile = [selfile stringByAppendingString:@".delta"];
-        }
-        else if([[ddFormats titleOfSelectedItem] hasPrefix:@"BSDiff"] && ![selfile hasSuffix:@".bdf"]){
-            selfile = [selfile stringByAppendingString:@".bdf"];
-        }
+        static const PatchFormat formats[] = {BPSDELTA, BPSPAT, IPSPAT, PPFPAT, XDELTAPAT, BSDIFFPAT};
+        NSArray *extensions = @[@"bps", @"bps", @"ips", @"ppf", @"delta", @"bdf"];
+        NSInteger index = ddFormats.indexOfSelectedItem;
+        if (index < 0 || index >= (NSInteger)extensions.count) return;
+        NSString *ext = extensions[index];
+        if (![selfile.pathExtension.lowercaseString isEqualToString:ext])
+            selfile = [selfile stringByAppendingPathExtension:ext];
+        currentFormat = formats[index];
         [txtPatchFile setStringValue:selfile];
-        currentFormat = [MPPatchWindow detectPatchFormat:selfile];
-        if(currentFormat == IPSPAT){
-            [lblPatchFormat setStringValue:@"IPS Patch"];
-        }
-        /*else if(currentFormat == UPSPAT){
-            [lblPatchFormat setStringValue:@"UPS Patch"];
-        }*/
-        else if(currentFormat == XDELTAPAT){
-            [lblPatchFormat setStringValue:@"XDelta Patch"];
-        }
-        else if(currentFormat == PPFPAT){
-            [lblPatchFormat setStringValue:@"PPF Patch"];
-        }
-        else if(currentFormat == BSDIFFPAT){
-            [lblPatchFormat setStringValue:@"BSDiff Patch"];
-        }
-        else if(currentFormat == BPSPAT){
-            if(bps_delta){
-                [lblPatchFormat setStringValue:@"BPS Patch (Delta)"];
-                currentFormat = BPSDELTA;
-            }
-            else{
-                [lblPatchFormat setStringValue:@"BPS Patch (Linear)"];
-            }
-        }
-        else{
-            [lblPatchFormat setStringValue:@"Unknown"];
-        }
-        [btnCreatePatch setEnabled:currentFormat!=UNKNOWNPAT];
+        [lblPatchFormat setStringValue:ddFormats.titleOfSelectedItem];
+        [btnCreatePatch setEnabled:YES];
 	}
 }
 
@@ -192,28 +150,6 @@
 }
 
 - (MPPatchResult*)CreatePatch:(NSString*)origFile :(NSString*)modFile :(NSString*)createFile{
-    MPPatchResult* retval = nil;
-	if(currentFormat == UPSPAT){
-		retval = [UPSAdapter CreatePatch:origFile withMod:modFile andCreate:createFile];
-	}
-	else if(currentFormat == IPSPAT){
-		retval = [IPSAdapter CreatePatch:origFile withMod:modFile andCreate:createFile];
-	}
-	else if(currentFormat == XDELTAPAT){
-        retval = [XDeltaAdapter CreatePatch:origFile withMod:modFile andCreate:createFile];
-	}
-	else if(currentFormat == PPFPAT){
-		retval = [PPFAdapter CreatePatch:origFile withMod:modFile andCreate:createFile];
-	}
-    else if(currentFormat == BSDIFFPAT){
-        retval = [BSdiffAdapter CreatePatch:origFile withMod:modFile andCreate:createFile];
-    }
-    else if(currentFormat == BPSPAT){
-        retval = [BPSAdapter CreatePatchLinear:origFile withMod:modFile andCreate:createFile];
-    }
-    else if(currentFormat == BPSDELTA){
-        retval = [BPSAdapter CreatePatchDelta:origFile withMod:modFile andCreate:createFile];
-    }
-	return retval;
+    return MPRunPatch(YES, currentFormat, origFile, modFile, createFile);
 }
 @end

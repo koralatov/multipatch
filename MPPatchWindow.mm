@@ -163,57 +163,11 @@ static mbFlipWindow* _flipper;
 }
 
 + (PatchFormat)detectPatchFormat:(NSString*)patchPath{
-	//I'm just going to look at the file extensions for now.
-	//In the future, I might wish to actually look at the contents of the file.
-    NSString* lowerPath = [patchPath lowercaseString];
-	if([lowerPath hasSuffix:@".ups"]){
-		return UPSPAT;
-	}
-	else if([lowerPath hasSuffix:@".ips"]){
-		return IPSPAT;
-	}
-	else if([lowerPath hasSuffix:@".ppf"]){
-		return PPFPAT;
-	}
-	else if([lowerPath hasSuffix:@".dat"] || [lowerPath hasSuffix:@"delta"]){
-		return XDELTAPAT;
-	}
-    else if([lowerPath hasSuffix:@".bdf"] || [lowerPath hasSuffix:@".bsdiff"]){
-        return BSDIFFPAT;
-    }
-    else if([lowerPath hasSuffix:@".bps"]){
-        return BPSPAT;
-    }
-    else if([lowerPath hasSuffix:@".rup"]){
-        return RUPPAT;
-    }
-	return UNKNOWNPAT;
+    return MPIdentifyPatch(patchPath);
 }
 
-- (MPPatchResult*)ApplyPatch:(NSString*)patchPath :(NSString*)sourceFile :(NSString*)destFile{
-	MPPatchResult* retval = nil;
-	if(currentFormat == UPSPAT){
-		retval = [UPSAdapter ApplyPatch:patchPath toFile:sourceFile andCreate:destFile];
-	}
-	else if(currentFormat == IPSPAT){
-		retval = [IPSAdapter ApplyPatch:patchPath toFile:sourceFile andCreate:destFile];
-	}
-	else if(currentFormat == XDELTAPAT){
-		retval = [XDeltaAdapter ApplyPatch:patchPath toFile:sourceFile andCreate:destFile];
-	}
-	else if(currentFormat == PPFPAT){
-		retval = [PPFAdapter ApplyPatch:patchPath toFile:sourceFile andCreate:destFile];
-	}
-    else if(currentFormat == BSDIFFPAT){
-        retval = [BSdiffAdapter ApplyPatch:patchPath toFile:sourceFile andCreate:destFile];
-    }
-    else if(currentFormat == BPSPAT){
-        retval = [BPSAdapter ApplyPatch:patchPath toFile:sourceFile andCreate:destFile];
-    }
-    else if(currentFormat == RUPPAT){
-        retval = [RUPAdapter ApplyPatch:patchPath toFile:sourceFile andCreate:destFile];
-    }
-	return retval;
+- (MPPatchResult*)ApplyPatch:(NSString*)patchPath :(NSString*)sourceFile :(NSString*)destFile {
+    return MPRunPatch(NO, currentFormat, patchPath, sourceFile, destFile);
 }
 
 - (IBAction)btnCreatePatch:(id)sender {
