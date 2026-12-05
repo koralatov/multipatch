@@ -18,8 +18,6 @@
             return [MPPatchResult newMessage:@"Unable to open original file or write to output file." isWarning:NO];
         }
     }
-    //Need to be in temp directory for creating ninja.src temp files on macOS 10.7. 
-    chdir([NSTemporaryDirectory() fileSystemRepresentation]);
     
     int result = rup2_apply([patch fileSystemRepresentation], [output fileSystemRepresentation]);
     if(result != 0){
