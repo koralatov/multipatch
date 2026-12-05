@@ -25,3 +25,15 @@ with tempfile.TemporaryDirectory() as working:
             assert result.read_bytes() == b'keep me'
     assert subprocess.run([command, '--apply', anonymous, original, original]).returncode != 0
     assert original.read_bytes() == data
+
+    # Keep distant source matches available across the whole image.
+    data = bytearray(random.Random(73).randbytes(8 * 1024 * 1024))
+    original.write_bytes(data)
+    for offset in range(0, len(data), 65536):
+        data[offset] ^= 31
+    modified.write_bytes(data)
+    patch = root / 'sparse.delta'
+    subprocess.run([command, '--create', original, modified, patch], check=True)
+    assert patch.stat().st_size < 4096, patch.stat().st_size
+    subprocess.run([command, '--apply', patch, original, result], check=True)
+    assert result.read_bytes() == data
