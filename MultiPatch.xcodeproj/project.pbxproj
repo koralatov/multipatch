@@ -48,6 +48,7 @@
 		9EDB5E2921ACE75A0028764B /* MPPatchResult.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EDB5E2821ACE75A0028764B /* MPPatchResult.m */; };
 		9EEA30F111E041B8005B6996 /* xdelta3.c in Sources */ = {isa = PBXBuildFile; fileRef = 9EEA30EF11E041B8005B6996 /* xdelta3.c */; };
 		9EFA6CE611E153B500CBE19A /* XDeltaAdapter.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EFA6CE511E153B500CBE19A /* XDeltaAdapter.m */; };
+		AFFA6CE611E153B500CBE19A /* MPXDeltaStream.c in Sources */ = {isa = PBXBuildFile; fileRef = AFFA6CE511E153B500CBE19A /* MPXDeltaStream.c */; };
 		9EFB027A256D7BFD00B583D0 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EFB0279256D7BFD00B583D0 /* main.m */; };
 		9EFB0280256D7CFE00B583D0 /* md5.c in Sources */ = {isa = PBXBuildFile; fileRef = 9EFBC84A21B8DEB60005DCA6 /* md5.c */; };
 		9EFB0283256D7D0100B583D0 /* librup.c in Sources */ = {isa = PBXBuildFile; fileRef = 9E16BDCE21B39633007FBC85 /* librup.c */; };
@@ -68,6 +69,7 @@
 		9EFB02B0256D7D7D00B583D0 /* bspatch.c in Sources */ = {isa = PBXBuildFile; fileRef = 9ED6066D126D30DC004782CA /* bspatch.c */; };
 		9EFB02BC256D7D9A00B583D0 /* xdelta3.c in Sources */ = {isa = PBXBuildFile; fileRef = 9EEA30EF11E041B8005B6996 /* xdelta3.c */; };
 		9EFB02BF256D7D9C00B583D0 /* XDeltaAdapter.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EFA6CE511E153B500CBE19A /* XDeltaAdapter.m */; };
+		AFFB02BF256D7D9C00B583D0 /* MPXDeltaStream.c in Sources */ = {isa = PBXBuildFile; fileRef = AFFA6CE511E153B500CBE19A /* MPXDeltaStream.c */; };
 		9EFB02C4256D7E1500B583D0 /* MPPatchResult.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EDB5E2821ACE75A0028764B /* MPPatchResult.m */; };
 		9EFB02C9256D7F5800B583D0 /* MPSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EFB02C8256D7F5800B583D0 /* MPSettings.m */; };
 		9EFB02CA256D7F5800B583D0 /* MPSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 9EFB02C8256D7F5800B583D0 /* MPSettings.m */; };
@@ -230,6 +232,7 @@
 		9EEA314611E04933005B6996 /* xdelta3-test.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "xdelta3-test.h"; sourceTree = "<group>"; };
 		9EFA6CE411E153B500CBE19A /* XDeltaAdapter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XDeltaAdapter.h; sourceTree = SOURCE_ROOT; };
 		9EFA6CE511E153B500CBE19A /* XDeltaAdapter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XDeltaAdapter.m; sourceTree = SOURCE_ROOT; };
+		AFFA6CE511E153B500CBE19A /* MPXDeltaStream.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = MPXDeltaStream.c; sourceTree = SOURCE_ROOT; };
 		9EFB026B256D6C1C00B583D0 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/MainMenu.xib; sourceTree = "<group>"; };
 		9EFB026C256D6C1E00B583D0 /* en */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		9EFB0277256D7BFD00B583D0 /* cmdMultiPatch */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = cmdMultiPatch; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -542,6 +545,7 @@
 				9EEA30F011E041B8005B6996 /* xdelta3.h */,
 				9EFA6CE411E153B500CBE19A /* XDeltaAdapter.h */,
 				9EFA6CE511E153B500CBE19A /* XDeltaAdapter.m */,
+				AFFA6CE511E153B500CBE19A /* MPXDeltaStream.c */,
 			);
 			path = xdelta;
 			sourceTree = "<group>";
@@ -661,6 +665,7 @@
 				9E2F9DA72174253A00EBD217 /* libups.cpp in Sources */,
 				9E2F9D1B21740D6200EBD217 /* BPSAdapter.mm in Sources */,
 				9EFA6CE611E153B500CBE19A /* XDeltaAdapter.m in Sources */,
+				AFFA6CE611E153B500CBE19A /* MPXDeltaStream.c in Sources */,
 				9E2F9E1221742EC900EBD217 /* flips-support.cpp in Sources */,
 				9E72A22E25E49FD600D48E37 /* applyppf3_linux.c in Sources */,
 				9EFB02C9256D7F5800B583D0 /* MPSettings.m in Sources */,
@@ -705,6 +710,7 @@
 				9EFB02B0256D7D7D00B583D0 /* bspatch.c in Sources */,
 				9EFB02AD256D7D7B00B583D0 /* bsdiff.c in Sources */,
 				9EFB02BF256D7D9C00B583D0 /* XDeltaAdapter.m in Sources */,
+				AFFB02BF256D7D9C00B583D0 /* MPXDeltaStream.c in Sources */,
 				9EFB02A1256D7D6C00B583D0 /* UPSAdapter.mm in Sources */,
 				9EFB028C256D7D1800B583D0 /* divsufsort.c in Sources */,
 				9EFB029B256D7D6700B583D0 /* IPSAdapter.mm in Sources */,
