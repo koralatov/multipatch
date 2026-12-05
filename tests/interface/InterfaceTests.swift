@@ -8,6 +8,11 @@ final class InterfaceTests: XCTestCase {
             if issue.auditType == .sufficientElementDescription, issue.element?.elementType == .touchBar {
                 return true
             }
+            // AppKit's zoom button contains a private group with inconsistent parentage.
+            if issue.auditType == .parentChild, let element = issue.element, element.elementType == .group {
+                let zoom = app.windows["MultiPatch"].buttons["_XCUI:ZoomWindow"]
+                if zoom.exists && zoom.frame.contains(element.frame) { return true }
+            }
             print("Accessibility finding: \(issue.detailedDescription) | \(issue.element?.debugDescription ?? "no element")")
             return false
         }
@@ -33,6 +38,9 @@ final class InterfaceTests: XCTestCase {
         XCTAssertEqual(action.label, "Create Patch…")
         XCTAssertFalse(action.isEnabled)
         XCTAssertTrue(window.buttons["Choose modified file"].exists)
+        let ips = window.radioButtons["IPS"]
+        ips.click()
+        XCTAssertEqual(ips.value as? String, "1")
         try audit(app)
 
         app.menuBars.menuBarItems["Help"].click()

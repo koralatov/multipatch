@@ -27,6 +27,24 @@ private struct FileRow: View {
     }
 }
 
+// The hosting view is a separate accessibility group in an AppKit window.
+private struct WindowContentLabel: NSViewRepresentable {
+    let title: String
+
+    final class LabelView: NSView {
+        var title = "" {
+            didSet { window?.contentView?.setAccessibilityLabel(title) }
+        }
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            window?.contentView?.setAccessibilityLabel(title)
+        }
+    }
+
+    func makeNSView(context: Context) -> LabelView { LabelView() }
+    func updateNSView(_ view: LabelView, context: Context) { view.title = title }
+}
+
 @MainActor
 private struct PatchWindow: View {
     @ObservedObject var session: PatchSession
@@ -36,7 +54,7 @@ private struct PatchWindow: View {
             Group {
                 Picker("Operation", selection: $session.operation) {
                     ForEach(PatchOperation.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }.pickerStyle(.segmented).labelsHidden().accessibilityLabel("Patch operation")
+                }.pickerStyle(.segmented).labelsHidden()
                 Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                     if !session.creating {
                         FileRow(title: "Patch", url: session.patch, choose: { session.choose("Choose a Patch", accept: session.open) }, accept: session.open)
@@ -48,15 +66,11 @@ private struct PatchWindow: View {
                                 choose: { session.choose("Choose the Modified File") { session.modified = $0 } }, accept: { session.modified = $0 })
                         GridRow {
                             Text("Format").accessibilityHidden(true)
-                            Menu {
-                                Picker("Format", selection: $session.encoder) {
-                                    ForEach(Encoder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                                }.pickerStyle(.inline)
-                            } label: {
-                                Text(session.encoder.rawValue)
+                            Picker("Patch format", selection: $session.encoder) {
+                                ForEach(Encoder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                             }
-                            .accessibilityLabel("Patch format")
-                            .accessibilityValue(session.encoder.rawValue)
+                            .pickerStyle(.radioGroup)
+                            .labelsHidden()
                             .gridCellColumns(2)
                         }
                     } else if session.patchType == "XDelta" {
@@ -89,6 +103,9 @@ private struct PatchWindow: View {
         }
         .padding(20).frame(minWidth: 480, idealWidth: 560)
         .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(session.operation.rawValue)
+        .background(WindowContentLabel(title: session.operation.rawValue))
         .onOpenURL { session.open($0) }
         .onDisappear { session.job?.cancel() }
     }
@@ -101,6 +118,7 @@ struct MultiPatchApp: App {
 
     var body: some Scene {
         Window("MultiPatch", id: "patch") { PatchWindow(session: session) }
+            .defaultSize(width: 560, height: 240)
             .windowResizability(.contentSize)
             .commands {
                 CommandGroup(replacing: .help) {
