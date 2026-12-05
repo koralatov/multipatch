@@ -20,7 +20,7 @@ jobs:
           app="$RUNNER_TEMP/products/MultiPatch.app"
           worker="$app/Contents/XPCServices/MultiPatchWorker.xpc"
           codesign --verify --deep --strict "$app"
-          codesign -d --entitlements - "$worker" 2>/dev/null | python3 -c 'import plistlib, sys; assert plistlib.loads(sys.stdin.buffer.read())["com.apple.security.app-sandbox"]'
+          codesign -d --entitlements - --xml "$worker" | python3 -c 'import plistlib, sys; assert plistlib.loads(sys.stdin.buffer.read())["com.apple.security.app-sandbox"]'
           lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/MultiPatch"
           lipo -verify_arch arm64 x86_64 "$worker/Contents/MacOS/MultiPatchWorker"
           lipo -verify_arch arm64 x86_64 "$RUNNER_TEMP/products/cmdMultiPatch"
