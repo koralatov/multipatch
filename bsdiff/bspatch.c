@@ -76,7 +76,7 @@ static int readExact(struct reader *r, unsigned char *data, int count) {
     return n == count && (error == BZ_OK || error == BZ_STREAM_END);
 }
 
-int bspatch_perform(char *oldfile, char *newfile, char *patchfile) {
+int bspatch_perform(const char *oldfile, const char *newfile, const char *patchfile) {
     struct reader readers[3] = {0};
     FILE *headerFile = fopen(patchfile, "rb"), *old = NULL, *output = NULL;
     unsigned char header[32], data[65536], source[65536];

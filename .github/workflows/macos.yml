@@ -33,7 +33,7 @@ jobs:
           app="$RUNNER_TEMP/test/MultiPatch.app"
           mkdir -p "$RUNNER_TEMP/test" "$RUNNER_TEMP/fixture"
           ditto "$RUNNER_TEMP/products/MultiPatch.app" "$app"
-          xcrun clang -fobjc-arc -I. tests/check_worker.m MPJob.m MPFormats.m -framework Foundation \
+          xcrun swiftc -parse-as-library tests/check_worker.swift PatchJob.swift PatchFormat.swift Worker/PatchWorkerProtocol.swift \
             -o "$app/Contents/MacOS/MultiPatch"
           codesign --force --sign - "$app"
           "$app/Contents/MacOS/MultiPatch" "$RUNNER_TEMP/fixture"

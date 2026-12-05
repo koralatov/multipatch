@@ -44,7 +44,7 @@ final class PatchSession: ObservableObject {
     @Published var modified: URL? { didSet { clearResult() } }
     @Published var status = ""
     @Published var saved: URL?
-    @Published var job: MPJob?
+    @Published var job: PatchJob?
     @Published var ignoreChecksum = false
 
     var ready: Bool { original != nil && (creating ? modified != nil : patch != nil && !patchType.isEmpty) && job == nil }
@@ -71,7 +71,7 @@ final class PatchSession: ObservableObject {
         status = "Checking patch…"
         inspection?.cancel()
         inspection = Task {
-            let type = await Task.detached { MPPatchTypeName(url.path) }.value
+            let type = await Task.detached { PatchFormat.identify(url).name }.value
             guard !Task.isCancelled, patch == url else { return }
             patchType = type
             if !creating { status = type.isEmpty ? "Choose a supported patch file." : type + " patch selected." }
@@ -90,11 +90,11 @@ final class PatchSession: ObservableObject {
         panel.nameFieldStringValue = suffix.isEmpty ? name : name + "." + suffix
         panel.beginSheetModal(for: window) { response in
             guard response == .OK, let destination = panel.url else { return }
-            let work = MPJob()
+            let work = PatchJob()
             self.job = work
             self.saved = nil
             self.status = self.creating ? "Creating patch…" : "Applying patch…"
-            work.start(create: self.creating, format: MPEncoder(self.encoder.suffix, self.encoder == .linear),
+            work.start(create: self.creating, format: self.encoder == .linear ? .bps : .encoder(for: self.encoder.suffix),
                        first: first, second: second, destination: destination, ignoreChecksum: self.ignoreChecksum) { ok, message in
                 self.saved = ok ? destination : nil
                 self.status = message.isEmpty ? "Saved " + destination.lastPathComponent : message

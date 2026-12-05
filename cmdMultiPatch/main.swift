@@ -18,10 +18,14 @@ guard arguments.count == 5, let operation = Operation(rawValue: arguments[1]) el
     exit(EXIT_FAILURE)
 }
 
-let destination = arguments[4]
-if let result = MPRunPatch(operation == .create, MPOutputFormat(destination),
-                           arguments[2], arguments[3], destination) {
-    report(result.message)
-    if !result.isWarning { exit(EXIT_FAILURE) }
+let destination = URL(fileURLWithPath: arguments[4])
+do {
+    let warning = try PatchEngine.run(create: operation == .create, format: .encoder(for: destination.pathExtension),
+                                      first: URL(fileURLWithPath: arguments[2]), second: URL(fileURLWithPath: arguments[3]),
+                                      destination: destination)
+    if !warning.isEmpty { report(warning) }
+    print(operation == .create ? "Patch created!" : "Done patching!")
+} catch {
+    report(error.localizedDescription)
+    exit(EXIT_FAILURE)
 }
-print(operation == .create ? "Patch created!" : "Done patching!")

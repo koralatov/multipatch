@@ -5,6 +5,91 @@
 	};
 	objectVersion = "56";
 	objects = {
+		57578F2094CA6968C10CBAF4 = {
+			isa = PBXFileReference;
+			path = "PatchFormat.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = SOURCE_ROOT;
+		};
+		51C6A3CE60D4E5CB587067B3 = {
+			isa = PBXBuildFile;
+			fileRef = "57578F2094CA6968C10CBAF4";
+		};
+		F025459BCA929B44507965A1 = {
+			isa = PBXBuildFile;
+			fileRef = "57578F2094CA6968C10CBAF4";
+		};
+		9604773369F793984A45BD99 = {
+			isa = PBXBuildFile;
+			fileRef = "57578F2094CA6968C10CBAF4";
+		};
+		038287F7A0E66E4DE811E7A8 = {
+			isa = PBXFileReference;
+			path = "PatchEngine.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = SOURCE_ROOT;
+		};
+		F37FF40B870EA75B2535D943 = {
+			isa = PBXBuildFile;
+			fileRef = "038287F7A0E66E4DE811E7A8";
+		};
+		F5DDE6D381C130C564122C46 = {
+			isa = PBXBuildFile;
+			fileRef = "038287F7A0E66E4DE811E7A8";
+		};
+		E2A2F803FDE5ADCA030355CC = {
+			isa = PBXFileReference;
+			path = "PatchJob.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = SOURCE_ROOT;
+		};
+		7672C3A19B74D09874CE4531 = {
+			isa = PBXBuildFile;
+			fileRef = "E2A2F803FDE5ADCA030355CC";
+		};
+		01A7653B45273CEF262ABBBF = {
+			isa = PBXFileReference;
+			path = "Worker/main.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = SOURCE_ROOT;
+		};
+		3B576E16662CE7E1BF2043C8 = {
+			isa = PBXBuildFile;
+			fileRef = "01A7653B45273CEF262ABBBF";
+		};
+		FB666942334B5BD42530AF56 = {
+			isa = PBXFileReference;
+			path = "Worker/PatchWorkerProtocol.swift";
+			lastKnownFileType = "sourcecode.swift";
+			sourceTree = SOURCE_ROOT;
+		};
+		1F02A7B783F6B6C69329B5BC = {
+			isa = PBXBuildFile;
+			fileRef = "FB666942334B5BD42530AF56";
+		};
+		6FAEF078FD7A6F9FF2FD0AA9 = {
+			isa = PBXBuildFile;
+			fileRef = "FB666942334B5BD42530AF56";
+		};
+		B4809622FCCFCDF360590305 = {
+			isa = PBXFileReference;
+			path = "adapters/FlipsBridge.h";
+			lastKnownFileType = "sourcecode.c.h";
+			sourceTree = SOURCE_ROOT;
+		};
+		C7297AEDC4996D34FC5B9D92 = {
+			isa = PBXFileReference;
+			path = "PatchCodecs.h";
+			lastKnownFileType = "sourcecode.c.h";
+			sourceTree = SOURCE_ROOT;
+		};
+		EBE5245EE3D1361AF8468D8D = {
+			isa = PBXFileReference;
+			path = "Worker/WorkerImports.h";
+			lastKnownFileType = "sourcecode.c.h";
+			sourceTree = SOURCE_ROOT;
+		};
+
 		8BA4986CC918921189056ADB = {
 			isa = PBXFileReference;
 			path = "tests/interface/InterfaceTests.swift";
@@ -88,56 +173,6 @@
 			sourceTree = "BUILT_PRODUCTS_DIR";
 			includeInIndex = "0";
 		};
-		A1C08FEDDAFA53E5DA80C8BE = {
-			isa = "PBXFileReference";
-			path = "MPEngine.m";
-			lastKnownFileType = "sourcecode.c.objc";
-			sourceTree = "SOURCE_ROOT";
-		};
-		FB35A64C2FC7085742EC0339 = {
-			isa = "PBXBuildFile";
-			fileRef = "A1C08FEDDAFA53E5DA80C8BE";
-		};
-		B106DD747CDFFCDE44EF4CCC = {
-			isa = "PBXFileReference";
-			path = "MPFormats.m";
-			lastKnownFileType = "sourcecode.c.objc";
-			sourceTree = "SOURCE_ROOT";
-		};
-		3634E1D9DFB839FC07617315 = {
-			isa = "PBXBuildFile";
-			fileRef = "B106DD747CDFFCDE44EF4CCC";
-		};
-		511BCC25B82E925131AEF175 = {
-			isa = "PBXFileReference";
-			path = "MPPatchResult.m";
-			lastKnownFileType = "sourcecode.c.objc";
-			sourceTree = "SOURCE_ROOT";
-		};
-		BE025F4E13C0B3C16C08C76E = {
-			isa = "PBXBuildFile";
-			fileRef = "511BCC25B82E925131AEF175";
-		};
-		8862BAC97722B251CA546615 = {
-			isa = "PBXFileReference";
-			path = "MPSettings.m";
-			lastKnownFileType = "sourcecode.c.objc";
-			sourceTree = "SOURCE_ROOT";
-		};
-		28FDF0D34620AB13D57BD717 = {
-			isa = "PBXBuildFile";
-			fileRef = "8862BAC97722B251CA546615";
-		};
-		7671B492FD3EDA93E4E80BCF = {
-			isa = "PBXFileReference";
-			path = "XDeltaAdapter.m";
-			lastKnownFileType = "sourcecode.c.objc";
-			sourceTree = "SOURCE_ROOT";
-		};
-		F08F299029761DF783D6D153 = {
-			isa = "PBXBuildFile";
-			fileRef = "7671B492FD3EDA93E4E80BCF";
-		};
 		84E8567C850111605DC38DDD = {
 			isa = "PBXFileReference";
 			path = "MPXDeltaStream.c";
@@ -147,56 +182,6 @@
 		1B09C07F6DA59BFB8DB0C732 = {
 			isa = "PBXBuildFile";
 			fileRef = "84E8567C850111605DC38DDD";
-		};
-		66F1C4066DFC263E61003B0E = {
-			isa = "PBXFileReference";
-			path = "adapters/BPSAdapter.mm";
-			lastKnownFileType = "sourcecode.cpp.objcpp";
-			sourceTree = "SOURCE_ROOT";
-		};
-		BDD1804C12FA280CDEF29CA1 = {
-			isa = "PBXBuildFile";
-			fileRef = "66F1C4066DFC263E61003B0E";
-		};
-		00C33CE2AD7A8A10182DC432 = {
-			isa = "PBXFileReference";
-			path = "adapters/IPSAdapter.mm";
-			lastKnownFileType = "sourcecode.cpp.objcpp";
-			sourceTree = "SOURCE_ROOT";
-		};
-		733595683B82855079A4020F = {
-			isa = "PBXBuildFile";
-			fileRef = "00C33CE2AD7A8A10182DC432";
-		};
-		EF03E9CA57334CBC0BB8F7A2 = {
-			isa = "PBXFileReference";
-			path = "adapters/UPSAdapter.mm";
-			lastKnownFileType = "sourcecode.cpp.objcpp";
-			sourceTree = "SOURCE_ROOT";
-		};
-		7E825E8F77F9288F77D7D374 = {
-			isa = "PBXBuildFile";
-			fileRef = "EF03E9CA57334CBC0BB8F7A2";
-		};
-		EA3927B6EF2B0E6B1FFF7FF3 = {
-			isa = "PBXFileReference";
-			path = "adapters/PPFAdapter.m";
-			lastKnownFileType = "sourcecode.c.objc";
-			sourceTree = "SOURCE_ROOT";
-		};
-		A64F2FA61B9F88544E236B2F = {
-			isa = "PBXBuildFile";
-			fileRef = "EA3927B6EF2B0E6B1FFF7FF3";
-		};
-		786735E27BDD99EBB7B86B4E = {
-			isa = "PBXFileReference";
-			path = "adapters/RUPAdapter.m";
-			lastKnownFileType = "sourcecode.c.objc";
-			sourceTree = "SOURCE_ROOT";
-		};
-		BF92A42350DF086652F18D61 = {
-			isa = "PBXBuildFile";
-			fileRef = "786735E27BDD99EBB7B86B4E";
 		};
 		E7F812AB732B816C50A78A6D = {
 			isa = "PBXFileReference";
@@ -227,16 +212,6 @@
 		424AF89083FBE99F2AE42E97 = {
 			isa = "PBXBuildFile";
 			fileRef = "A1A4D70BCDCB7396AE49CA32";
-		};
-		A506F4B3F1C949ED75AB98D3 = {
-			isa = "PBXFileReference";
-			path = "bsdiff/BSdiffAdapter.m";
-			lastKnownFileType = "sourcecode.c.objc";
-			sourceTree = "SOURCE_ROOT";
-		};
-		9ED5C77002A81C6A7B046272 = {
-			isa = "PBXBuildFile";
-			fileRef = "A506F4B3F1C949ED75AB98D3";
 		};
 		C274293D80AAD8E10B052690 = {
 			isa = "PBXFileReference";
@@ -360,7 +335,7 @@
 		};
 		B36DA2EEB63450523B1D448D = {
 			isa = "PBXSourcesBuildPhase";
-			files = ("FB35A64C2FC7085742EC0339", "3634E1D9DFB839FC07617315", "BE025F4E13C0B3C16C08C76E", "28FDF0D34620AB13D57BD717", "F08F299029761DF783D6D153", "1B09C07F6DA59BFB8DB0C732", "BDD1804C12FA280CDEF29CA1", "733595683B82855079A4020F", "7E825E8F77F9288F77D7D374", "A64F2FA61B9F88544E236B2F", "BF92A42350DF086652F18D61", "FF35D9517BDAA4883B35970C", "F5BBD61C991CEA785D830A6D", "424AF89083FBE99F2AE42E97", "9ED5C77002A81C6A7B046272", "9E1D0C5D317DFA81E49D9F71", "62812300C98866ED4AA3091F", "2AA473C5AD2A0360A94302B2", "D858928C4BBC3509E1AD4805", "57C2A8F11B0EDE91AACF87F2", "7980F20D0AD3B9D90421B6C5", "D9B7DA3EECD6BEAB3FAAFB3B", "B935588E6774D56114DDDF62", "F6E999F4D861CCCCBFA4F943", "6AED2D22F66CE44CA35909D6", "E01F218F0606426AF4DAC1A8", "30BA252E4E4B4D3876075386");
+			files = ("1B09C07F6DA59BFB8DB0C732", "FF35D9517BDAA4883B35970C", "F5BBD61C991CEA785D830A6D", "424AF89083FBE99F2AE42E97", "9E1D0C5D317DFA81E49D9F71", "62812300C98866ED4AA3091F", "2AA473C5AD2A0360A94302B2", "D858928C4BBC3509E1AD4805", "57C2A8F11B0EDE91AACF87F2", "7980F20D0AD3B9D90421B6C5", "D9B7DA3EECD6BEAB3FAAFB3B", "B935588E6774D56114DDDF62", "F6E999F4D861CCCCBFA4F943", "6AED2D22F66CE44CA35909D6", "E01F218F0606426AF4DAC1A8", "30BA252E4E4B4D3876075386");
 			buildActionMask = "2147483647";
 			runOnlyForDeploymentPostprocessing = "0";
 		};
@@ -416,7 +391,7 @@
 		};
 		BB6B6C7518424140134F32F6 = {
 			isa = "PBXSourcesBuildPhase";
-			files = ("44DB3CBFCC2152A3E369816E");
+			files = ("44DB3CBFCC2152A3E369816E", "F025459BCA929B44507965A1", "F37FF40B870EA75B2535D943");
 			buildActionMask = "2147483647";
 			runOnlyForDeploymentPostprocessing = "0";
 		};
@@ -447,7 +422,7 @@
 			name = "Debug";
 			buildSettings = {
 				PRODUCT_NAME = "cmdMultiPatch";
-				SWIFT_OBJC_BRIDGING_HEADER = "MPEngine.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "PatchCodecs.h";
 				OTHER_LDFLAGS = ("-lbz2", "-llzma", "-lc++", "-framework", "Foundation");
 			};
 		};
@@ -456,7 +431,7 @@
 			name = "Release";
 			buildSettings = {
 				PRODUCT_NAME = "cmdMultiPatch";
-				SWIFT_OBJC_BRIDGING_HEADER = "MPEngine.h";
+				SWIFT_OBJC_BRIDGING_HEADER = "PatchCodecs.h";
 				OTHER_LDFLAGS = ("-lbz2", "-llzma", "-lc++", "-framework", "Foundation");
 			};
 		};
@@ -484,19 +459,9 @@
 			sourceTree = "BUILT_PRODUCTS_DIR";
 			includeInIndex = "0";
 		};
-		7CAA3C337770EC3A09697F97 = {
-			isa = "PBXFileReference";
-			path = "Worker/main.m";
-			lastKnownFileType = "sourcecode.c.objc";
-			sourceTree = "SOURCE_ROOT";
-		};
-		7AFF4634D8C7DCE6820A3AEC = {
-			isa = "PBXBuildFile";
-			fileRef = "7CAA3C337770EC3A09697F97";
-		};
 		A9F138F600E54B7A6A5EAD25 = {
 			isa = "PBXSourcesBuildPhase";
-			files = ("7AFF4634D8C7DCE6820A3AEC");
+			files = ("9604773369F793984A45BD99", "F5DDE6D381C130C564122C46", "3B576E16662CE7E1BF2043C8", "6FAEF078FD7A6F9FF2FD0AA9");
 			buildActionMask = "2147483647";
 			runOnlyForDeploymentPostprocessing = "0";
 		};
@@ -527,6 +492,7 @@
 			name = "Debug";
 			buildSettings = {
 				PRODUCT_NAME = "MultiPatchWorker";
+				SWIFT_OBJC_BRIDGING_HEADER = "Worker/WorkerImports.h";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.koralatov.MultiPatch.Worker";
 				INFOPLIST_FILE = "Worker/Info.plist";
 				CODE_SIGN_ENTITLEMENTS = "Worker/Worker.entitlements";
@@ -539,6 +505,7 @@
 			name = "Release";
 			buildSettings = {
 				PRODUCT_NAME = "MultiPatchWorker";
+				SWIFT_OBJC_BRIDGING_HEADER = "Worker/WorkerImports.h";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.koralatov.MultiPatch.Worker";
 				INFOPLIST_FILE = "Worker/Info.plist";
 				CODE_SIGN_ENTITLEMENTS = "Worker/Worker.entitlements";
@@ -570,16 +537,6 @@
 			sourceTree = "BUILT_PRODUCTS_DIR";
 			includeInIndex = "0";
 		};
-		E35CAD3A7645DB5DD13070F0 = {
-			isa = "PBXFileReference";
-			path = "MPJob.m";
-			lastKnownFileType = "sourcecode.c.objc";
-			sourceTree = "SOURCE_ROOT";
-		};
-		B791847255FE6EEDEF35A6BA = {
-			isa = "PBXBuildFile";
-			fileRef = "E35CAD3A7645DB5DD13070F0";
-		};
 		B1A5C9B3BE61BC4A069EB0DC = {
 			isa = "PBXFileReference";
 			path = "MultiPatchApp.swift";
@@ -600,13 +557,9 @@
 			isa = "PBXBuildFile";
 			fileRef = "B1A5C9B3BE61BC4A069EB0DC";
 		};
-		9514295B60938B627C32BF79 = {
-			isa = "PBXBuildFile";
-			fileRef = "B106DD747CDFFCDE44EF4CCC";
-		};
 		76AD4A16302FC2F058BC3963 = {
 			isa = "PBXSourcesBuildPhase";
-			files = ("B791847255FE6EEDEF35A6BA", "64046E10FBDAF633D95AF9A6", "A34BCC3315AB4C11898D0831", "9514295B60938B627C32BF79");
+			files = ("64046E10FBDAF633D95AF9A6", "A34BCC3315AB4C11898D0831", "51C6A3CE60D4E5CB587067B3", "7672C3A19B74D09874CE4531", "1F02A7B783F6B6C69329B5BC");
 			buildActionMask = "2147483647";
 			runOnlyForDeploymentPostprocessing = "0";
 		};
@@ -684,7 +637,6 @@
 				INFOPLIST_FILE = "Info.plist";
 				CURRENT_PROJECT_VERSION = "2.0";
 				MARKETING_VERSION = "2.0";
-				SWIFT_OBJC_BRIDGING_HEADER = "MPJob.h";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "bandages";
 				MACOSX_DEPLOYMENT_TARGET = "13.0";
 			};
@@ -698,7 +650,6 @@
 				INFOPLIST_FILE = "Info.plist";
 				CURRENT_PROJECT_VERSION = "2.0";
 				MARKETING_VERSION = "2.0";
-				SWIFT_OBJC_BRIDGING_HEADER = "MPJob.h";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "bandages";
 				MACOSX_DEPLOYMENT_TARGET = "13.0";
 			};
@@ -738,30 +689,6 @@
 			lastKnownFileType = "text.plist.entitlements";
 			sourceTree = "SOURCE_ROOT";
 		};
-		823E5F82FF92D18E4F4487E9 = {
-			isa = "PBXFileReference";
-			path = "Worker/MPWorkerProtocol.h";
-			lastKnownFileType = "sourcecode.c.h";
-			sourceTree = "SOURCE_ROOT";
-		};
-		1F7CEDB3EF933062FCD49408 = {
-			isa = "PBXFileReference";
-			path = "MPJob.h";
-			lastKnownFileType = "sourcecode.c.h";
-			sourceTree = "SOURCE_ROOT";
-		};
-		6D0AF2E555570393CC9CAAC6 = {
-			isa = "PBXFileReference";
-			path = "MPEngine.h";
-			lastKnownFileType = "sourcecode.c.h";
-			sourceTree = "SOURCE_ROOT";
-		};
-		2062DB2D109A678C5E591ABD = {
-			isa = "PBXFileReference";
-			path = "MPPatchResult.h";
-			lastKnownFileType = "sourcecode.c.h";
-			sourceTree = "SOURCE_ROOT";
-		};
 		FAB31206BBDE9C336BB9632A = {
 			isa = "PBXFileReference";
 			path = "MPXDeltaStream.h";
@@ -771,19 +698,19 @@
 		25C5C89F3581DC2912582711 = {
 			isa = "PBXGroup";
 			name = "Worker";
-			children = ("7CAA3C337770EC3A09697F97", "60476454F72FFA1F8B7079AE", "20ED72650EA4CF9F24929D1E", "823E5F82FF92D18E4F4487E9");
+			children = ("60476454F72FFA1F8B7079AE", "20ED72650EA4CF9F24929D1E");
 			sourceTree = "<group>";
 		};
 		1BDEACA325A88A9E10BC489D = {
 			isa = "PBXGroup";
 			name = "adapters";
-			children = ("66F1C4066DFC263E61003B0E", "00C33CE2AD7A8A10182DC432", "EF03E9CA57334CBC0BB8F7A2", "EA3927B6EF2B0E6B1FFF7FF3", "786735E27BDD99EBB7B86B4E", "E7F812AB732B816C50A78A6D");
+			children = ("E7F812AB732B816C50A78A6D");
 			sourceTree = "<group>";
 		};
 		3CF3C76731F7BF9C15EE6950 = {
 			isa = "PBXGroup";
 			name = "bsdiff";
-			children = ("8BA32B9C4A72665F296F3595", "A1A4D70BCDCB7396AE49CA32", "A506F4B3F1C949ED75AB98D3");
+			children = ("8BA32B9C4A72665F296F3595", "A1A4D70BCDCB7396AE49CA32");
 			sourceTree = "<group>";
 		};
 		1664C785A5AD9F6CB0727650 = {
@@ -824,7 +751,7 @@
 		};
 		4813494D137E1631BBA301D5 = {
 			isa = "PBXGroup";
-			children = ("8BA4986CC918921189056ADB", "A1C08FEDDAFA53E5DA80C8BE", "B106DD747CDFFCDE44EF4CCC", "511BCC25B82E925131AEF175", "8862BAC97722B251CA546615", "7671B492FD3EDA93E4E80BCF", "84E8567C850111605DC38DDD", "E35CAD3A7645DB5DD13070F0", "B1A5C9B3BE61BC4A069EB0DC", "A34BCC3315AB4C11898D0830", "D8E204560C6279B1EB0206B6", "FFC48140DCECA998FCADFE09", "9AC3B5AD93CBC0305C62F78F", "1F7CEDB3EF933062FCD49408", "6D0AF2E555570393CC9CAAC6", "2062DB2D109A678C5E591ABD", "FAB31206BBDE9C336BB9632A", "25C5C89F3581DC2912582711", "1BDEACA325A88A9E10BC489D", "3CF3C76731F7BF9C15EE6950", "1664C785A5AD9F6CB0727650", "63DE0922BE2260646B353212", "5DE16A0063E0FF43C217877C", "315FA512B00BB20521C4C2A5", "2B63B76AD8787BC48E6FF325", "0A3E27B8CA818264D75C8D81");
+			children = ("8BA4986CC918921189056ADB", "84E8567C850111605DC38DDD", "B1A5C9B3BE61BC4A069EB0DC", "A34BCC3315AB4C11898D0830", "D8E204560C6279B1EB0206B6", "FFC48140DCECA998FCADFE09", "9AC3B5AD93CBC0305C62F78F", "FAB31206BBDE9C336BB9632A", "25C5C89F3581DC2912582711", "1BDEACA325A88A9E10BC489D", "3CF3C76731F7BF9C15EE6950", "1664C785A5AD9F6CB0727650", "63DE0922BE2260646B353212", "5DE16A0063E0FF43C217877C", "315FA512B00BB20521C4C2A5", "2B63B76AD8787BC48E6FF325", "0A3E27B8CA818264D75C8D81", "57578F2094CA6968C10CBAF4", "038287F7A0E66E4DE811E7A8", "E2A2F803FDE5ADCA030355CC", "01A7653B45273CEF262ABBBF", "FB666942334B5BD42530AF56", "B4809622FCCFCDF360590305", "C7297AEDC4996D34FC5B9D92", "EBE5245EE3D1361AF8468D8D");
 			sourceTree = "<group>";
 		};
 		73EBF6644258C120893E685D = {

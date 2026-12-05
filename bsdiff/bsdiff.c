@@ -240,7 +240,7 @@ static int writeBlock(FILE *file, u_char *data, off_t length)
     return 0;
 }
 
-int bsdiff_perform(char* oldfile, char* newfile, char* patchfile)
+int bsdiff_perform(const char* oldfile, const char* newfile, const char* patchfile)
 {
 	int result;
 	u_char *old = NULL, *new = NULL;
