@@ -1,0 +1,30 @@
+name: Mac build and patch checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Locate XZ headers
+        run: test -f "$(brew --prefix xz)/include/lzma.h" || brew install xz
+      - name: Build universal app and command
+        run: |
+          xcodebuild -project MultiPatch.xcodeproj -alltargets -configuration Release \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/products" build
+      - name: Verify the app and embedded worker
+        run: |
+          app="$RUNNER_TEMP/products/MultiPatch.app"
+          worker="$app/Contents/XPCServices/MultiPatchWorker.xpc"
+          codesign --verify --deep --strict "$app"
+          codesign -d --entitlements :- "$worker" 2>/dev/null | python3 -c 'import plistlib, sys; assert plistlib.load(sys.stdin.buffer)["com.apple.security.app-sandbox"]'
+          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/MultiPatch"
+          lipo -verify_arch arm64 x86_64 "$worker/Contents/MacOS/MultiPatchWorker"
+          lipo -verify_arch arm64 x86_64 "$RUNNER_TEMP/products/cmdMultiPatch"
+      - name: Check patch output
+        run: |
+          python3 tests/test_engines.py
+          python3 tests/check_cli.py "$RUNNER_TEMP/products/cmdMultiPatch"
