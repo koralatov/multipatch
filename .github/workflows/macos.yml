@@ -46,3 +46,45 @@ jobs:
         run: |
           xcodebuild -project MultiPatch.xcodeproj -scheme MultiPatcher \
             -destination 'platform=macOS' -parallel-testing-enabled NO test
+      - name: Package the private test build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && startsWith(github.event.head_commit.message, 'Package the private MultiPatch test build')
+        env:
+          BUILD_PUBLIC_KEY: |
+            -----BEGIN PUBLIC KEY-----
+            MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAvvD5+Tq0qiyBEwuoH10B
+            d8JxMcCHQEjeJZvEJ84Oo9iEbOkzpzD4vbXPDzfYfp+H36sAG/yO4931B2waWtN/
+            PVZDvU63hNbC5T2pfWX/RXFG8ySBPXFjVloRHs6MKFJL9jjQr9YUGFeprS748wNY
+            xk6JXb5CisJraUC/ieqFy2eJDOI5jJO4e1kK7VdLkFK5JryFmQZ1seMaIA3O5iwe
+            poLQE2njBF/EWhaiytXbAmROPsZieQUj+/TdqFovxtUsC40NoBvYqSnP/exB73bC
+            we68/lsl7q1ODVS67z5BkT0qXziTSqGRyq1gQv5ke+EoYKLLBBTdJSVgB+r22L7+
+            8Is4zjMANMPnh4x+7iahr25uOqYhRZwdhx+UcR1uysjvwIiAIMwx4c+ATxtoaarn
+            Lu7rhAayBJfeltVre1U0n9SJOOhbRanRwtIl46H/p/sYXrKNIs5YL6iUh4LySXdA
+            SoxUnjIKHN1ADPTlnACBL0IpaA7c+irDVaEGDl3mOjClAgMBAAE=
+            -----END PUBLIC KEY-----
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/package" "$RUNNER_TEMP/encrypted"
+          cd "$RUNNER_TEMP/products"
+          /usr/bin/ditto -c -k --sequesterRsrc MultiPatch.app "$RUNNER_TEMP/package/MultiPatch.zip"
+          cp cmdMultiPatch "$RUNNER_TEMP/package/"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/package/BUILD.txt"
+          cd "$RUNNER_TEMP/package"
+          shasum -a 256 MultiPatch.zip cmdMultiPatch BUILD.txt > SHA256SUMS
+          /usr/bin/ditto -c -k . "$RUNNER_TEMP/MultiPatch-test.zip"
+          openssl="$(brew --prefix openssl@3)/bin/openssl"
+          "$openssl" rand -hex 32 > "$RUNNER_TEMP/build-password"
+          printf '%s\n' "$BUILD_PUBLIC_KEY" > "$RUNNER_TEMP/build-public.pem"
+          "$openssl" pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/build-public.pem" \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
+            -in "$RUNNER_TEMP/build-password" -out "$RUNNER_TEMP/encrypted/password.rsa"
+          "$openssl" enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+            -pass file:"$RUNNER_TEMP/build-password" -in "$RUNNER_TEMP/MultiPatch-test.zip" \
+            -out "$RUNNER_TEMP/encrypted/MultiPatch-test.enc"
+      - name: Upload the encrypted package
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master' && startsWith(github.event.head_commit.message, 'Package the private MultiPatch test build')
+        uses: actions/upload-artifact@v4
+        with:
+          name: multipatch-encrypted-test-build
+          path: ${{ runner.temp }}/encrypted/
+          if-no-files-found: error
+          retention-days: 1
